@@ -1,0 +1,8 @@
+'use strict';
+/* [VI] A-Z chỉ nằm cạnh phần danh sách đang nhìn thấy; cuộn đúng container. */
+let alphaFrame=0;
+function updateAlphabetRail(){const rail=$('#alphaRail'),list=$('#tracklist'),main=$('#main');if(!rail)return;let show=tab==='library'&&!selecting&&!$('#panel').classList.contains('open')&&!$('#player').classList.contains('open')&&list&&orderedTracks().length>0;if(show){const r=list.getBoundingClientRect(),m=main.getBoundingClientRect();let bottom=m.bottom-8;for(const sel of ['#mini','#nav']){const el=$(sel);if(el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().height)bottom=Math.min(bottom,el.getBoundingClientRect().top-8);}const top=Math.max(r.top,m.top+8),end=Math.min(r.bottom,bottom);show=end-top>=180;if(show){rail.style.top=top+'px';rail.style.bottom='auto';rail.style.height=(end-top)+'px';}}rail.style.visibility=show?'visible':'hidden';rail.style.pointerEvents=show?'auto':'none';rail.setAttribute('aria-hidden',String(!show));}
+function scheduleAlphabetRail(){cancelAnimationFrame(alphaFrame);alphaFrame=requestAnimationFrame(updateAlphabetRail);}
+const preciseJumpLetter=jumpLetter;
+jumpLetter=function(letter,smooth=true){preciseJumpLetter(letter,smooth);const list=$('#tracklist'),target=document.getElementById('alpha-'+letter);if(list&&target){list.scrollTop+=target.getBoundingClientRect().top-list.getBoundingClientRect().top-6;}scheduleAlphabetRail();};
+document.addEventListener('scroll',scheduleAlphabetRail,true);window.addEventListener('resize',scheduleAlphabetRail);document.addEventListener('focusin',scheduleAlphabetRail);document.addEventListener('focusout',scheduleAlphabetRail);new MutationObserver(scheduleAlphabetRail).observe(document.body,{childList:true,subtree:true});scheduleAlphabetRail();

@@ -1,0 +1,47 @@
+name: Build My Music APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python & Generate App Icons
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Icon Generator
+        run: |
+          pip install pillow
+          python scripts/generate_icons.py
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Verify Deterministic Signing Key
+        run: |
+          if [ ! -f app/my_music_fixed.jks ]; then
+            keytool -genkeypair -v -keystore app/my_music_fixed.jks -alias mymusic -keyalg RSA -keysize 2048 -validity 10000 -storepass mymusic123 -keypass mymusic123 -dname "CN=HaNguyenDuc, OU=MyMusic, O=Personal, L=HCMC, ST=HCMC, C=VN"
+          fi
+
+      - name: Setup Gradle & Build APK
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Assemble Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyMusic-v2.7.3-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
